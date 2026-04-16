@@ -1,0 +1,50 @@
+<template>
+    <lightning-card title="Sales Dashboard Report">
+        <div class="slds-overflow-hidden slds-scrollable_x">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped slds-table_fixed-layout">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th scope="col"><div class="slds-truncate">HOD</div></th>
+                        <th scope="col"><div class="slds-truncate">State</div></th>
+                        <th scope="col"><div class="slds-truncate">Sales Team Member Name</div></th>
+                        <th scope="col"><div class="slds-truncate">Date</div></th>
+                        <th scope="col"><div class="slds-truncate">Morning Attendance</div></th>
+                        <th scope="col"><div class="slds-truncate">Evening Attendance</div></th>
+                        <th scope="col"><div class="slds-truncate">First Check-In Time</div></th>
+                        <th scope="col"><div class="slds-truncate">Last Check-Out Time</div></th>
+                        <th scope="col"><div class="slds-truncate">Activity Types</div></th>
+                        <th scope="col"><div class="slds-truncate">Visit Count</div></th>
+                        <th scope="col"><div class="slds-truncate">Visit Location</div></th>
+                        <th scope="col"><div class="slds-truncate">Visit Customer Details</div></th>
+                        <th scope="col"><div class="slds-truncate">Visit Plan</div></th>
+                        <th scope="col"><div class="slds-truncate">To Be Visited</div></th>
+                        <th scope="col"><div class="slds-truncate">Visit Agenda</div></th>
+                        <th scope="col"><div class="slds-truncate">Visit Outcome (DSR)</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={records} for:item="row">
+                        <tr key={row.id}>
+                            <td><div class="slds-truncate">{row.hod}</div></td>
+                            <td><div class="slds-truncate">{row.state}</div></td>
+                            <td><div class="slds-truncate">{row.salesTeamMemberName}</div></td>
+                            <td><div class="slds-truncate">{row.date}</div></td>
+                            <td><div class="slds-truncate">{row.morningAttendance}</div></td>
+                            <td><div class="slds-truncate">{row.eveningAttendance}</div></td>
+                            <td><div class="slds-truncate">{row.firstCheckinTime}</div></td>
+                            <td><div class="slds-truncate">{row.lastCheckoutTime}</div></td>
+                            <td><div class="slds-truncate">{row.activityTypes}</div></td>
+                            <td><div class="slds-truncate">{row.visitCount}</div></td>
+                            <td><div class="slds-truncate">{row.visitLocation}</div></td>
+                            <td><div class="slds-truncate">{row.visitCustomerDetails}</div></td>
+                            <td><div class="slds-truncate">{row.visitPlan}</div></td>
+                            <td><div class="slds-truncate">{row.toBeVisited}</div></td>
+                            <td><div class="slds-truncate">{row.visitAgenda}</div></td>
+                            <td><div class="slds-truncate">{row.visitOutcome}</div></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </lightning-card>
+</template>
