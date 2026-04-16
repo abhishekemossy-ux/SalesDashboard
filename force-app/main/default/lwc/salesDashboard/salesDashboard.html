@@ -1,0 +1,493 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 02-11-2026
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<template>
+    <lightning-card title="Sales Dashboard" icon-name="standard:dashboard">
+        <div class="slds-p-around_medium">
+
+            <!-- Filters Section -->
+            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium filters-grid">
+                <div class="slds-col slds-size_1-of-6 slds-size_1-of-3 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                    <lightning-combobox name="department" label="Select Department" value={filters.department}
+                        options={deptOptions} onchange={handleFilterChange}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-6 slds-size_1-of-3 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                    <lightning-combobox name="companyCode" label="Select Company Code" value={filters.companyCode}
+                        options={companyOptions} onchange={handleFilterChange}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-6 slds-size_1-of-3 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                    <lightning-combobox name="state" label="Select State" value={filters.state} options={stateOptions}
+                        onchange={handleFilterChange}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-6 slds-size_1-of-3 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                    <lightning-input name="empNo" label="Emp No." value={filters.empNo} onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-6 slds-size_1-of-3 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                    <lightning-input name="name" label="Name" value={filters.name} onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-6 slds-size_1-of-3 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                    <lightning-combobox name="designation" label="Designation" value={filters.designation}
+                        options={desigOptions} onchange={handleFilterChange}></lightning-combobox>
+                </div>
+            </div>
+
+            <!-- Date & Toggle Section -->
+            <div
+                class="slds-m-bottom_medium date-toggle-grid">
+                <div class="slds-col toggle-col">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label">Month / Quarter</label>
+                        <div class="slds-form-element__control">
+                            <lightning-input type="toggle" label="View" message-toggle-active="Quarter"
+                                message-toggle-inactive="Month" checked={isQuarterView} onchange={handleToggleView}>
+                            </lightning-input>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quarter picker: visible when toggle is Quarter -->
+                <template if:true={isQuarterView}>
+                    <div class="slds-col quarter-picker-col">
+                        <lightning-combobox name="quarterPicker" label="Add Quarter" value=""
+                            placeholder="Select Quarter..." options={availableOptions} onchange={handleQuarterChange}>
+                        </lightning-combobox>
+                        <div class="slds-m-top_medium">
+                            <lightning-pill-container items={selectedQuarterPills}
+                                onitemremove={handleRemoveQuarterPill}>
+                            </lightning-pill-container>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Month picker: visible when toggle is Month -->
+                <template if:false={isQuarterView}>
+                    <div class="slds-col quarter-picker-col">
+                        <lightning-combobox name="monthPicker" label="Add Month" value=""
+                            placeholder="Select Month..." options={availableMonthOptions} onchange={handleMonthChange}>
+                        </lightning-combobox>
+                        <div class="slds-m-top_medium">
+                            <lightning-pill-container items={selectedMonthPills}
+                                onitemremove={handleRemoveMonthPill}>
+                            </lightning-pill-container>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Date filter: always visible -->
+                <div class="slds-col date-filter-col">
+                    <lightning-input type="date" name="date" label="Select Date" value={filters.date}
+                        onchange={handleFilterChange}></lightning-input>
+                    <template if:true={filters.date}>
+                        <div class="slds-m-top_xx-small" style="display:flex;align-items:center;">
+                            <!-- <lightning-button-icon icon-name="utility:close" variant="bare" size="small"
+                                title="Clear Date" onclick={handleClearDate}
+                                alternative-text="Clear date filter">
+                            </lightning-button-icon> -->
+                            <!-- <span class="slds-text-body_small slds-text-color_weak"
+                                style="margin-left:4px;cursor:pointer;" onclick={handleClearDate}>Clear date</span> -->
+                        </div>
+                    </template>
+                </div>
+
+                <div class="slds-col slds-col_bump-left download-button-col slds-small-size_1-of-1">
+                    <lightning-button label="Download Excel" icon-name="utility:download" variant="brand"
+                        onclick={handleDownload}></lightning-button>
+                </div>
+            </div>
+
+            <!-- Mobile Sort Controls -->
+            <div class="mobile-sort-controls mobile-view">
+                <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-combobox name="sortField" label="Sort By" value={currentSortColumn}
+                            options={sortFieldOptions} onchange={handleMobileSortChange}>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-combobox name="sortDirection" label="Sort Direction" value={isAscending}
+                            options={sortDirectionOptions} onchange={handleMobileSortDirectionChange}>
+                        </lightning-combobox>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table - Desktop View -->
+            <div class="table-container desktop-view">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th class="stickyheader-column" data-field="empNo" onclick={handleSort}>Emp No.
+                            </th>
+                            <th class="stickyheader-column" data-field="name" onclick={handleSort}>Name
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="department" onclick={handleSort}>Department
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="reportingManager" onclick={handleSort}>Reporting Manager
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="designation" onclick={handleSort}>Designation
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+
+                            <!-- Attendance Today -->
+                            <th data-field="todayClockIn" onclick={handleSort}> Today's Clock In
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th>Clock In Location</th>
+                            <th data-field="todayClockOut" onclick={handleSort}> Today's Clock Out
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="attendanceStatus" onclick={handleSort}>Attendance Status
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="todayRouteVisit" onclick={handleSort}>Today's Route Visit
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="todayRouteVisit" onclick={handleSort}>Today Distance Covered
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <!-- Aggregates -->
+                            <th data-field="monthlyAttendance" onclick={handleSort}>Monthly Attendance
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="monthsRouteVisit" onclick={handleSort}>Month's Route Visit
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="targetActivity" onclick={handleSort}>Target Activity
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="monthlyAchievement" onclick={handleSort}>Monthly Achievement
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+
+                            <!-- Targets -->
+                            <th data-field="fyTarget" onclick={handleSort}>FY Target
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <th data-field="fySales" onclick={handleSort}>FY Sales
+                                <lightning-icon icon-name="utility:sort" size="xx-small"
+                                    style="margin-left: 5%; cursor:pointer;"></lightning-icon>
+                            </th>
+                            <!-- MONTHLY HEADERS -->
+                            <template lwc:if={isQuarterView}>
+                                <template for:each={filteredQuarterList} for:item="q">
+                                    <th key={q.field}>{q.label}</th>
+                                </template>
+                            </template>
+
+                            <!-- MONTHLY HEADERS -->
+                            <template lwc:else>
+                                <template for:each={filteredMonthList} for:item="m">
+                                    <th key={m.field}>{m.label}</th>
+                                </template>
+                            </template>
+                            <!-- Dynamic Quarter/Month headers could go here -->
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <template for:each={dashboardDataForDisplay} for:item="row" for:index="index">
+                            <tr key={row.id}>
+                                <td class="sticky-column col-1">
+                                    <a href="#" onclick={handleClick_EmployeeDetails} data-id={row.id}
+                                        data-index={index} data-type="emplDetails" data-inout="in"
+                                        data-title="Empoyee Details">{row.empNo}</a>
+                                </td>
+
+                                <td class="sticky-column col-1">{row.name}</td>
+                                <td class="col-3">{row.department}</td>
+                                <td class="col-4">{row.reportingManager}</td>
+                                <td class="col-5">{row.designation}</td>
+
+                                <!-- Clickable Time -->
+                                <td class="col-1">
+                                    <a href="#" onclick={handleOpenPopup} data-id={row.id} data-type="AttendanceLog"
+                                        data-inout="in" data-title="Today's Clock In">{row.todayClockIn}</a>
+                                </td>
+                                <td class="col-2"><a href={row.clockInLocation} data-title="Today's Location"
+                                        target="_blank">Open</a></td>
+                                <td class="col-3">
+                                    <a href="#" onclick={handleOpenPopup} data-id={row.id} data-type="AttendanceLog"
+                                        data-inout="out" data-title="Today's Clock Out">{row.todayClockOut}</a>
+                                </td>
+
+                                <!-- Status Color -->
+                                <td class="col-4">
+                                    <span class={row.attendanceStatusClass}>{row.attendanceStatus}</span>
+
+                                </td>
+                                <td class="col-5">
+                                    <div class="color-code-with-visit">
+                                        <a href="#" onclick={handleClick_TodayRouteVisit} data-id={row.id}
+                                            data-index={index} data-type="TodayVisits" data-title="Today Route Visits">
+                                            {row.todayRouteVisit}</a>
+                                        <span class={row.todayRouteVisitStatus}>■</span>
+                                    </div>
+                                </td>
+                                <td class="col-5">
+                                    <div class="color-code-with-visit">
+                                        <a href="#" onclick={handleClick_totalDistanceCovered} data-id={row.id} data-user-id={row.id}
+                                            data-index={index} data-type="totalDistance" data-title="Total Distance Covered">
+                                            {row.totalDistanceCovered}</a>
+                                    </div>
+                                </td>
+                                <!-- Monthly Popups -->
+                                <td class="col-1">
+                                    <a href="#" onclick={handleClick_MonthlyAttendance} data-id={row.id}
+                                        data-index={index} data-type="AttendanceLog"
+                                        data-title="Monthly Attendance Log">{row.monthlyAttendance}</a>
+                                </td>
+                                <td class="col-2">
+                                    <a href="#" onclick={handleClick_MonthlyRouteVisit} data-id={row.id}
+                                        data-index={index} data-type="MonthVisits"
+                                        data-title="Month's Route Visits">{row.monthsRouteVisit}</a>
+                                </td>
+                                <td class="col-4">
+                                    <a href="#" onclick={handleClick_TargetActvity} data-id={row.id} data-index={index}
+                                        data-type="TargetActivity" data-title="Target Activity">{row.targetActivity}</a>
+                                </td>
+                                <td class="col-5">{row.monthlyAchievement}</td>
+                                <td class="col-1">{row.fyTarget}</td>
+                                <td class="col-2">{row.fySales}</td>
+                                <!-- Quarter / Month dynamic columns (target, achievement, distance) -->
+                                <template lwc:if={isQuarterView}>
+                                    <template for:each={row.wrapQtr} for:item="q">
+                                        <td key={q.keytr} class="col-2">{q.target}</td>
+                                        <td key={q.key} class="col-3">{q.achv}</td>
+                                        <td key={q.keydist} class="col-3">
+                                            <a href="#" onclick={handleClick_WrapQtrDist} data-index={index} data-key={q.key}>{q.dist}</a>
+                                        </td>
+                                    </template>
+                                </template>
+
+                                <template lwc:else>
+                                    <template for:each={row.wrapMnt} for:item="q">
+                                        <td key={q.keytr} class="col-4">{q.target}</td>
+                                        <td key={q.key} class="col-5">{q.achv}</td>
+                                        <td key={q.keydist} class="col-3">
+                                            <a href="#" onclick={handleClick_WrapMntDist} data-index={index} data-key={q.key}>{q.dist}</a>
+                                        </td>
+                                    </template>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Data Cards - Mobile View -->
+            <div class="mobile-view">
+                <template for:each={dashboardDataForDisplay} for:item="row" for:index="index">
+                    <div key={row.id} class="data-card">
+                        <div class="card-header">
+                            <div class="employee-info">
+                                <h3 class="employee-name">{row.name}</h3>
+                                <p class="employee-id">Emp No: {row.empNo}</p>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <!-- Basic Info -->
+                            <div class="card-section">
+                                <div class="card-row">
+                                    <span class="card-label">Department:</span>
+                                    <span class="card-value">{row.department}</span>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Designation:</span>
+                                    <span class="card-value">{row.designation}</span>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Manager:</span>
+                                    <span class="card-value">{row.reportingManager}</span>
+                                </div>
+                            </div>
+
+                            <!-- Today's Attendance -->
+                            <div class="card-section">
+                                <h4 class="section-title">Today's Attendance</h4>
+                                <div class="card-row">
+                                    <span class="card-label">Clock In:</span>
+                                    <a href="#" onclick={handleOpenPopup} data-id={row.id} data-type="AttendanceLog"
+                                        data-inout="in" data-title="Today's Clock In"
+                                        class="card-link">{row.todayClockIn}</a>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Clock Out:</span>
+                                    <a href="#" onclick={handleOpenPopup} data-id={row.id} data-type="AttendanceLog"
+                                        data-inout="out" data-title="Today's Clock Out"
+                                        class="card-link">{row.todayClockOut}</a>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Status:</span>
+                                    <span class={row.attendanceStatusClass}>{row.attendanceStatus}</span>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Route Visit:</span>
+                                    <a href="#" onclick={handleClick_TodayRouteVisit} data-id={row.id}
+                                        data-index={index} data-type="TodayVisits" data-title="Today Route Visits"
+                                        class="card-link">
+                                        {row.todayRouteVisit}</a>
+                                </div>
+                            </div>
+
+                            <!-- Monthly Stats -->
+                            <div class="card-section">
+                                <h4 class="section-title">Monthly Stats</h4>
+                                <div class="card-row">
+                                    <span class="card-label">Attendance:</span>
+                                    <a href="#" onclick={handleClick_MonthlyAttendance} data-id={row.id}
+                                        data-index={index} data-type="AttendanceLog" data-title="Monthly Attendance Log"
+                                        class="card-link">{row.monthlyAttendance}</a>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Route Visit:</span>
+                                    <a href="#" onclick={handleClick_MonthlyRouteVisit} data-id={row.id}
+                                        data-index={index} data-type="MonthVisits" data-title="Month's Route Visits"
+                                        class="card-link">{row.monthsRouteVisit}</a>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Target Activity:</span>
+                                    <a href="#" onclick={handleClick_TargetActvity} data-id={row.id} data-index={index}
+                                        data-type="TargetActivity" data-title="Target Activity"
+                                        class="card-link">{row.targetActivity}</a>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Achievement:</span>
+                                    <span class="card-value">{row.monthlyAchievement}</span>
+                                </div>
+                            </div>
+
+                            <!-- FY Stats -->
+                            <div class="card-section">
+                                <h4 class="section-title">FY Performance</h4>
+                                <div class="card-row">
+                                    <span class="card-label">Target:</span>
+                                    <span class="card-value">{row.fyTarget}</span>
+                                </div>
+                                <div class="card-row">
+                                    <span class="card-label">Sales:</span>
+                                    <span class="card-value">{row.fySales}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+
+        </div>
+    </lightning-card>
+
+    <!-- Modal Component -->
+    <c-sales-dashboard-modal show-modal={showModal} header-title={modalTitle} type={modalType} data={modalData}
+        showcheckin={inout} onclose={handleCloseModal}>
+    </c-sales-dashboard-modal>
+
+    <!-- row-detail-modal -->
+    <template if:true={detailModal.isVisible}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close"
+                        onclick={detailModal__close}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close"
+                            size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">{detailModal.title}</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_small"
+                    style="position:relative;min-height:15rem;max-height:40rem;overflow-y:auto;">
+                    <template if:true={detailModal.isLoading}>
+                        <lightning-spinner alternative-text="Loading"></lightning-spinner>
+                    </template>
+                    <div style="min-height: 2rem;">
+                        <lightning-datatable key-field="id" data={detailModal.data} columns={detailModal.columns}
+                            hide-checkbox-column wrap-table-header onrowaction={handleRowAction}>
+                        </lightning-datatable>
+                    </div>
+                    <template if:true={detailModal.errorMessage}>
+                        <div style="height:5rem;" class="slds-align_absolute-center">
+                            <p>
+                                {detailModal.errorMessage}
+                            </p>
+                        </div>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_brand" onclick={downloadDetailModalAsExcel} title="Download as Excel">Download Excel</button>
+                    <button class="slds-button slds-neutral" onclick={detailModal__close}>Close</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- ***** NEW: Beat Store Modal ***** -->
+    <template if:true={beatStoreModal.isVisible}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large second-modal-stack">
+            <div class="slds-modal__container">
+
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close 2"
+                        onclick={beatStoreModal__close}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close"
+                            size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">{beatStoreModal.title}</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_small"
+                    style="position:relative;min-height:15rem;max-height:40rem;overflow-y:auto;">
+                    <template if:true={beatStoreModal.isLoading}>
+                        <lightning-spinner alternative-text="Loading"></lightning-spinner>
+                    </template>
+                    <div style="min-height: 2rem;">
+                        <lightning-datatable key-field="Id" data={beatStoreModal.data} columns={beatStoreModal.columns}
+                            hide-checkbox-column>
+                        </lightning-datatable>
+                    </div>
+                    <template if:true={beatStoreModal.errorMessage}>
+                        <div style="height:5rem;" class="slds-align_absolute-center">
+                            <p>
+                                {beatStoreModal.errorMessage}
+                            </p>
+                        </div>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">                    <button class="slds-button slds-button_brand" onclick={downloadDetailModalAsExcel} title="Download as Excel">Download Excel</button>                    <button class="slds-button slds-neutral" onclick={beatStoreModal__close}>Close 2</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open second-backdrop-stack"></div>
+    </template>
+</template>

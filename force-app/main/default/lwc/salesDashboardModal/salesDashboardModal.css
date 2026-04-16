@@ -1,0 +1,17 @@
+.status-green {
+    color: green;
+    font-weight: bold;
+}
+.status-red {
+    color: red;
+    font-weight: bold;
+}
+.status-orange {
+    color: orange;
+    font-weight: bold;
+}
+
+/* Ensure modal appears on top */
+:host {
+    z-index: 9010;
+}
